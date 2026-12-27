@@ -1,0 +1,5 @@
+const C='corpus-6a743ff542',F=['./','index.html','core.js','ocr.js','fig/body.js','fig/muscle.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('corpus-')&&x!==C&&x!=='corpus-font').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;if(u.hostname==='cdn.jsdelivr.net'){e.respondWith(caches.open('corpus-font').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(n=>{if(n.ok||n.type==='opaque')c.put(e.request,n.clone());return n}))));return}
+if(u.origin!==location.origin)return;e.respondWith(caches.open(C).then(c=>c.match(e.request.mode==='navigate'?'index.html':e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request))))});
